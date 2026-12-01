@@ -67,7 +67,7 @@
     margin:28px 0 8px;line-height:1.3;}
   .seg{border-radius:3px;transition:background-color .2s ease;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
   .seg.active{background:var(--seg-hl);box-shadow:0 0 0 3px var(--seg-hl);}
-  .word{transition:background-color .12s ease,color .12s ease;border-radius:3px;padding:0 1px;cursor:pointer;}
+  .word{transition:color .12s ease;border-radius:3px;padding:0 1px;cursor:pointer;}
   .word.spoken{color:var(--spoken);}
   .word.current{background:var(--word-hl);color:var(--ink);box-shadow:0 0 0 2px var(--word-hl);}
   .next{display:block;margin:56px auto 0;max-width:420px;text-align:center;text-decoration:none;
@@ -355,6 +355,12 @@ function updateHighlight(){
   if(!autoFollowSuspended) scrollWordIntoView(flatWords[idx].el);
   lastIdx = idx;
 }
+// follow the voice every frame while playing (timeupdate alone fires only ~4×/s)
+let rafId = 0;
+function tick(){ rafId = 0; if(audio.paused) return; updateHighlight(); rafId = requestAnimationFrame(tick); }
+function startTick(){ if(!rafId) rafId = requestAnimationFrame(tick); }
+audio.addEventListener('play', startTick);
+audio.addEventListener('playing', startTick);
 function syncSpokenState(scrollBehavior){
   const idx = binarySearchWord(audio.currentTime);
   flatWords.forEach((w,i) => { w.el.classList.remove('current','spoken'); if(i<idx) w.el.classList.add('spoken'); if(i===idx) w.el.classList.add('current'); });
