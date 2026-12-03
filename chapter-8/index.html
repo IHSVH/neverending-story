@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-realm="red">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -27,6 +27,10 @@
   }
   :root[data-theme="dark"]{--bg:#1A1714; --page:#24201C; --ink:#EFE7DC; --ink-soft:#D6CCBF; --ink-dim:#998C7E; --rule:#3A332C; --copper:#D08A5C; --copper-deep:#B4683A; --copper-pale:#4A3426; --bar:#5A3520; --seg-hl:rgba(208,138,92,.12); --word-hl:rgba(208,138,92,.30); --spoken:#76695C; --fade0:rgba(26,23,20,0); color-scheme:dark;}
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--bg:#1A1714; --page:#24201C; --ink:#EFE7DC; --ink-soft:#D6CCBF; --ink-dim:#998C7E; --rule:#3A332C; --copper:#D08A5C; --copper-deep:#B4683A; --copper-pale:#4A3426; --bar:#5A3520; --seg-hl:rgba(208,138,92,.12); --word-hl:rgba(208,138,92,.30); --spoken:#76695C; --fade0:rgba(26,23,20,0); color-scheme:dark;} }
+  /* Fantastica (Ch. XIII on): green, as the original edition printed Bastian's time inside the story */
+  :root[data-realm="green"]{--copper:#3E7A4E; --copper-deep:#2F6140; --copper-pale:#D2E3D4; --bar:#3B6B48; --seg-hl:rgba(62,122,78,.08); --word-hl:rgba(62,122,78,.22);}
+  :root[data-realm="green"][data-theme="dark"]{--copper:#7FB58C; --copper-deep:#3F7A50; --copper-pale:#2A3F30; --bar:#244330; --seg-hl:rgba(127,181,140,.12); --word-hl:rgba(127,181,140,.28);}
+  @media (prefers-color-scheme:dark){ :root[data-realm="green"]:not([data-theme="light"]){--copper:#7FB58C; --copper-deep:#3F7A50; --copper-pale:#2A3F30; --bar:#244330; --seg-hl:rgba(127,181,140,.12); --word-hl:rgba(127,181,140,.28);} }
   .orn{stroke:var(--copper);}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
@@ -113,7 +117,7 @@
   .speedSlot{grid-column:3;display:flex;justify-content:flex-end;}
   .ctrlBtn{background:none;border:none;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;}
   .ctrlBtn svg{width:26px;height:26px;fill:var(--ink-soft);}
-  #playBtn{width:64px;height:64px;border-radius:50%;background:var(--copper-deep);box-shadow:0 3px 10px rgba(142,83,47,.4);}
+  #playBtn{width:64px;height:64px;border-radius:50%;background:var(--copper-deep);box-shadow:0 3px 10px rgba(0,0,0,.22);}
   #playBtn svg{width:26px;height:26px;fill:#fff;margin-left:2px;}
   #playBtn.playing svg{margin-left:0;}
   #playBtn:active{transform:scale(.96);}
@@ -482,7 +486,7 @@ function isDark(){ const t = document.documentElement.getAttribute('data-theme')
 function syncTheme(){
   const d = isDark();
   darkBtn.setAttribute('aria-checked', d ? 'true' : 'false');
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', d ? '#5A3520' : '#A4643C');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bar').trim() || (d ? '#5A3520' : '#A4643C'));
 }
 syncTheme();
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', syncTheme);
