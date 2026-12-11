@@ -365,6 +365,23 @@ function tick(){ rafId = 0; if(audio.paused) return; updateHighlight(); rafId = 
 function startTick(){ if(!rafId) rafId = requestAnimationFrame(tick); }
 audio.addEventListener('play', startTick);
 audio.addEventListener('playing', startTick);
+// keep the screen awake while the audio is playing
+let wakeLock = null, wakePending = false;
+async function holdWake(){
+  if(wakeLock || wakePending || !navigator.wakeLock || document.hidden) return;
+  wakePending = true;
+  try {
+    const l = await navigator.wakeLock.request('screen');
+    if(audio.paused) l.release();
+    else { wakeLock = l; l.addEventListener('release', () => { if(wakeLock === l) wakeLock = null; }); }
+  } catch(e){}
+  wakePending = false;
+}
+function dropWake(){ if(wakeLock){ const l = wakeLock; wakeLock = null; l.release().catch(() => {}); } }
+audio.addEventListener('play', holdWake);
+audio.addEventListener('pause', dropWake);
+audio.addEventListener('ended', dropWake);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && !audio.paused) holdWake(); });
 function syncSpokenState(scrollBehavior){
   const idx = binarySearchWord(audio.currentTime);
   flatWords.forEach((w,i) => { w.el.classList.remove('current','spoken'); if(i<idx) w.el.classList.add('spoken'); if(i===idx) w.el.classList.add('current'); });
